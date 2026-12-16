@@ -187,10 +187,10 @@ async function handleGetBlocking(this: YoLinkPlatformAccessory, devSensor = 'mai
     : (devSensor === 'hydro') ? 0 : -270;
   try {
     if (await this.checkDeviceState(platform, device) && device.data.online) {
-      // A disconnected probe can't sense water, so report the sensor as inactive and faulted.
+      // A disconnected probe can't sense water, so report it as a fault.
       const detectorError = hasDetectorError(device.data.state);
       this.leakService
-        .updateCharacteristic(platform.Characteristic.StatusActive, !detectorError)
+        .updateCharacteristic(platform.Characteristic.StatusActive, true)
         .updateCharacteristic(platform.Characteristic.StatusFault, detectorError);
       switch (devSensor) {
         case 'thermo':
@@ -321,7 +321,7 @@ export async function mqttLeakSensor(this: YoLinkPlatformAccessory, message): Pr
                 : platform.api.hap.Characteristic.LeakDetected.LEAK_NOT_DETECTED);
         }
         {
-          // A disconnected probe can't sense water, so report the sensor as inactive and faulted.
+          // A disconnected probe can't sense water, so report it as a fault.
           const detectorError = hasDetectorError(device.data.state);
           if (detectorError !== Boolean(this.leakService.getCharacteristic(platform.Characteristic.StatusFault).value)) {
             if (detectorError) {
@@ -331,7 +331,7 @@ export async function mqttLeakSensor(this: YoLinkPlatformAccessory, message): Pr
             }
           }
           this.leakService
-            .updateCharacteristic(platform.Characteristic.StatusActive, !detectorError)
+            .updateCharacteristic(platform.Characteristic.StatusActive, true)
             .updateCharacteristic(platform.Characteristic.StatusFault, detectorError);
         }
         if (msgTemp !== undefined) {
