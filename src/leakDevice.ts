@@ -266,6 +266,14 @@ export async function mqttLeakSensor(this: YoLinkPlatformAccessory, message): Pr
     const humidityMsg = (msgHumidity !== undefined) ? `, Humidity: ${msgHumidity}%` : '';
 
     switch (event[1]) {
+      case 'getState':
+        // MultiCapsLeakSensor getState messages carry the same data shape as its
+        // Alert, StatusChange and Report messages, so handle them the same way.
+        if (device.type !== 'MultiCapsLeakSensor') {
+          platform.log.warn(mqttMessage + ' not supported.' + platform.reportError + JSON.stringify(message));
+          break;
+        }
+      // falls through
       case 'Alert':
       // falls through
       case 'StatusChange':
